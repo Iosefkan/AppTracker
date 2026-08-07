@@ -120,7 +120,7 @@ fun OnboardingScreen(
                     title = stringResource(R.string.perm_usage_title),
                     desc = stringResource(R.string.perm_usage_desc),
                     granted = statuses.usageAccess,
-                    required = false,
+                    required = true,
                     onGrant = { context.startActivity(vm.permissions.usageAccessIntent()) },
                 )
             }

@@ -1,6 +1,7 @@
 package com.iosefka.app_tracker.tracking
 
 import android.accessibilityservice.AccessibilityService
+import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import com.iosefka.app_tracker.appContainer
 import kotlinx.coroutines.CoroutineScope
@@ -13,11 +14,16 @@ import kotlinx.coroutines.launch
 /**
  * Detects the foreground app in real time and enforces blocks. This is the only component
  * that can eject the user (GLOBAL_ACTION_HOME) and cover a blocked app with the block screen.
+ *
+ * Accrual accuracy comes primarily from the usage-stats resolver in [TrackingEngine]; the
+ * signal here is a low-latency fallback and the enforcement trigger. Noise windows (the
+ * notification shade, the keyboard) are filtered so they don't look like a foreground change.
  */
 class AppMonitorAccessibilityService : AccessibilityService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var blockController: BlockController
+    private val noisePackages = mutableSetOf("com.android.systemui")
 
     private val engine get() = appContainer.trackingEngine
 
@@ -25,15 +31,14 @@ class AppMonitorAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instanceRunning = true
         blockController = BlockController(this)
+        currentImePackage()?.let { noisePackages.add(it) }
         // Keep the accrual ticker alive whenever this service is bound, even if the FGS was killed.
         engine.ensureStarted()
 
-        // Enforce immediately when an app crosses its limit while in the foreground.
+        // Enforce as soon as an app crosses its limit: it is, by definition, the app in use now.
         scope.launch {
             engine.events.collectLatest { event ->
-                if (event is TrackingEvent.LimitReached) {
-                    if (currentForeground == event.app.packageName) enforce(event.app.packageName)
-                }
+                if (event is TrackingEvent.LimitReached) enforce(event.app.packageName)
             }
         }
         // Drop the block screen once the app is no longer blocked (e.g. after the daily reset).
@@ -48,13 +53,11 @@ class AppMonitorAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null) return
-        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
-        ) return
+        if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
 
         val pkg = event.packageName?.toString()?.takeIf { it.isNotBlank() } ?: return
-        if (pkg == packageName) return // ignore our own windows
+        // Ignore our own windows and transient non-app windows (shade, keyboard, popups).
+        if (pkg == packageName || pkg in noisePackages) return
 
         currentForeground = pkg
         engine.onForegroundChanged(pkg)
@@ -72,6 +75,15 @@ class AppMonitorAccessibilityService : AccessibilityService() {
             blockController.hide()
         }
     }
+
+    private fun currentImePackage(): String? =
+        try {
+            Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+                ?.substringBefore('/')
+                ?.takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        }
 
     override fun onInterrupt() {}
 

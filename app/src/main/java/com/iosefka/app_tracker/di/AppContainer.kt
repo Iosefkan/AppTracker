@@ -1,6 +1,7 @@
 package com.iosefka.app_tracker.di
 
 import android.content.Context
+import com.iosefka.app_tracker.data.ForegroundAppResolver
 import com.iosefka.app_tracker.data.InstalledAppsRepository
 import com.iosefka.app_tracker.data.Permissions
 import com.iosefka.app_tracker.data.SettingsStore
@@ -28,6 +29,7 @@ class AppContainer(context: Context) {
     val notifications = Notifications(appContext)
     val permissions = Permissions(appContext)
     private val usageStatsReader = UsageStatsReader(appContext)
+    private val foregroundResolver = ForegroundAppResolver(appContext)
 
     val trackingEngine = TrackingEngine(
         context = appContext,
@@ -37,5 +39,6 @@ class AppContainer(context: Context) {
         usageSeeder = { packages, since, end ->
             usageStatsReader.foregroundMillisSince(since, end, packages)
         },
+        foregroundProvider = { foregroundResolver.current() },
     )
 }

@@ -17,8 +17,8 @@ data class PermissionStatuses(
     val notifications: Boolean,
     val batteryIgnored: Boolean,
 ) {
-    /** These must all be granted before tracking can start and be enforced. */
-    val requiredGranted: Boolean get() = accessibility && overlay && notifications
+    /** These must all be granted before tracking can start, be measured accurately, and enforced. */
+    val requiredGranted: Boolean get() = usageAccess && accessibility && overlay && notifications
 }
 
 /** Reads special-access permission states and provides intents to the right Settings screens. */

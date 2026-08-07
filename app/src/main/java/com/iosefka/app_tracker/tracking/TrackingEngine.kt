@@ -41,6 +41,8 @@ class TrackingEngine(
     private val scope: CoroutineScope,
     /** Optional: real foreground time (pkg, sinceEpoch, endEpoch) -> millis, from usage stats. */
     private val usageSeeder: ((Set<String>, Long, Long) -> Map<String, Long>)? = null,
+    /** Optional: authoritative current foreground package (from usage stats). Preferred over accessibility. */
+    private val foregroundProvider: (() -> String?)? = null,
 ) {
     private val appContext = context.applicationContext
     private val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -138,7 +140,13 @@ class TrackingEngine(
             maybePersist(now)
             return@withLock
         }
-        val pkg = foregroundPkg ?: run { maybePersist(now); return@withLock }
+        // Prefer the authoritative usage-stats foreground; fall back to the accessibility signal.
+        val pkg = foregroundProvider?.invoke() ?: foregroundPkg
+        if (pkg != null) foregroundPkg = pkg
+        if (pkg == null) {
+            maybePersist(now)
+            return@withLock
+        }
         val app = _state.value.app(pkg)
         if (app == null || app.blocked) {
             maybePersist(now)

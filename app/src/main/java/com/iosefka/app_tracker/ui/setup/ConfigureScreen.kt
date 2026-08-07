@@ -133,8 +133,8 @@ private fun LimitEditor(
                 Stepper(
                     label = stringResource(R.string.configure_minutes),
                     value = minutes % 60,
-                    onDecrement = { onMinutesDelta(-5) },
-                    onIncrement = { onMinutesDelta(+5) },
+                    onDecrement = { onMinutesDelta(-1) },
+                    onIncrement = { onMinutesDelta(+1) },
                 )
             }
         }
