@@ -1,0 +1,311 @@
+package com.iosefka.app_tracker.ui.dashboard
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.iosefka.app_tracker.R
+import com.iosefka.app_tracker.appContainer
+import com.iosefka.app_tracker.domain.TrackedAppState
+import com.iosefka.app_tracker.ui.components.AngularCard
+import com.iosefka.app_tracker.ui.components.InfoBanner
+import com.iosefka.app_tracker.ui.components.ScreenScaffold
+import com.iosefka.app_tracker.ui.theme.AccentDanger
+import com.iosefka.app_tracker.ui.theme.AccentWarning
+import com.iosefka.app_tracker.util.TimeFormat
+
+@Composable
+fun DashboardScreen(
+    vm: DashboardViewModel,
+    onOpenSettings: () -> Unit,
+    onStopped: () -> Unit,
+) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val resetText by vm.resetTimeText.collectAsStateWithLifecycle()
+    val accessibilityOn by vm.accessibilityOn.collectAsStateWithLifecycle()
+    val challenge by vm.challenge.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshWarnings() }
+
+    ScreenScaffold(
+        title = stringResource(R.string.dashboard_title),
+        headerActions = {
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.action_settings))
+            }
+        },
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (!accessibilityOn) {
+                item {
+                    Column(
+                        Modifier.clickable {
+                            context.startActivity(context.appContainer.permissions.accessibilityIntent())
+                        },
+                    ) {
+                        InfoBanner(
+                            text = stringResource(R.string.warn_accessibility_off_title) + "\n" +
+                                stringResource(R.string.warn_accessibility_off_text),
+                            emphasized = true,
+                        )
+                    }
+                }
+            }
+
+            item {
+                Text(
+                    text = stringResource(R.string.dashboard_resets_at, resetText),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (state.apps.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.dashboard_no_apps),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            items(state.apps, key = { it.packageName }) { app ->
+                UsageCard(app = app, vm = vm)
+            }
+
+            item { DisableSection(onStop = vm::openChallenge) }
+        }
+    }
+
+    if (challenge.visible) {
+        DisableChallengeDialog(
+            state = challenge,
+            onInput = vm::onInput,
+            onRegenerate = vm::regenerate,
+            onConfirm = { vm.confirmStop(context) { onStopped() } },
+            onDismiss = vm::dismissChallenge,
+        )
+    }
+}
+
+@Composable
+private fun UsageCard(app: TrackedAppState, vm: DashboardViewModel) {
+    val context = LocalContext.current
+    val icon by produceState<ImageBitmap?>(initialValue = null, app.packageName) {
+        value = vm.icon(app.packageName)
+    }
+    val barColor = when {
+        app.blocked -> AccentDanger
+        app.remainingMillis <= 10 * 60_000L -> AccentWarning
+        else -> MaterialTheme.colorScheme.primary
+    }
+
+    AngularCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconOrPlaceholder(icon, app.label, 40)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        app.label,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.dashboard_used_of_limit,
+                            TimeFormat.formatDuration(context, app.usedMillis),
+                            TimeFormat.formatDuration(context, app.limitMillis),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            AngularProgress(fraction = app.progress, color = barColor)
+            Spacer(Modifier.height(8.dp))
+            if (app.blocked) {
+                Text(
+                    stringResource(R.string.dashboard_blocked),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = AccentDanger,
+                )
+            } else {
+                Text(
+                    stringResource(
+                        R.string.dashboard_remaining,
+                        TimeFormat.formatDuration(context, app.remainingMillis, ceilMinutes = true),
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AngularProgress(fraction: Float, color: androidx.compose.ui.graphics.Color) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .background(color),
+        )
+    }
+}
+
+@Composable
+private fun IconOrPlaceholder(icon: ImageBitmap?, label: String, size: Int) {
+    if (icon != null) {
+        Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(size.dp))
+    } else {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(size.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    label.take(1).uppercase(),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DisableSection(onStop: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.dashboard_disable_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(4.dp))
+        TextButton(onClick = onStop) {
+            Text(stringResource(R.string.dashboard_disable_button), color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@Composable
+private fun DisableChallengeDialog(
+    state: DashboardViewModel.ChallengeUi,
+    onInput: (String) -> Unit,
+    onRegenerate: () -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.disable_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(R.string.disable_explain),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(16.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    SelectionContainer {
+                        Text(
+                            state.phrase,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 22.sp,
+                            modifier = Modifier.padding(12.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onRegenerate) {
+                    Text(stringResource(R.string.disable_regenerate))
+                }
+                OutlinedTextField(
+                    value = state.input,
+                    onValueChange = onInput,
+                    singleLine = true,
+                    isError = state.error,
+                    placeholder = { Text(stringResource(R.string.disable_phrase_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (state.error) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.disable_mismatch),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onConfirm, enabled = state.input.isNotBlank()) {
+                Text(stringResource(R.string.disable_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}

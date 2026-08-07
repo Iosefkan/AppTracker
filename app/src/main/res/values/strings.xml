@@ -1,3 +1,113 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">AppTracker</string>
+
+    <!-- Generic actions -->
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_close">Close</string>
+    <string name="action_go_home">Go to home screen</string>
+    <string name="action_save">Save</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_change">Change</string>
+
+    <!-- Time formatting -->
+    <string name="time_h_m">%1$dh %2$dm</string>
+    <string name="time_m">%1$dm</string>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="apps_tracked">
+        <item quantity="one">Tracking %d app</item>
+        <item quantity="other">Tracking %d apps</item>
+    </plurals>
+
+    <!-- Onboarding / permissions -->
+    <string name="onboarding_title">Set up AppTracker</string>
+    <string name="onboarding_subtitle">Grant these permissions so AppTracker can measure and enforce your daily limits.</string>
+    <string name="onboarding_disclaimer">Android does not let an app truly kill another app without root. When a limit is reached, AppTracker immediately sends you to the home screen and covers the app with a block screen every time you reopen it. A determined user can still bypass this in system settings.</string>
+    <string name="onboarding_all_set">All required permissions granted.</string>
+    <string name="perm_status_granted">Granted</string>
+    <string name="perm_status_required">Required</string>
+    <string name="perm_status_recommended">Recommended</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage_desc">Lets AppTracker read how long each app is used so daily budgets stay accurate.</string>
+    <string name="perm_accessibility_title">Accessibility service</string>
+    <string name="perm_accessibility_desc">Detects the app in the foreground in real time and enforces blocks when a limit is reached.</string>
+    <string name="perm_overlay_title">Display over other apps</string>
+    <string name="perm_overlay_desc">Shows the full-screen block screen over a blocked app.</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_desc">Sends the 30, 10 and 1 minute warnings and the limit-reached alert.</string>
+    <string name="perm_battery_title">Ignore battery optimization</string>
+    <string name="perm_battery_desc">Keeps tracking reliable by preventing the system from stopping the service in the background.</string>
+
+    <!-- App selection -->
+    <string name="select_title">Choose apps to limit</string>
+    <string name="select_subtitle">Only your installed apps are shown. System apps are hidden.</string>
+    <string name="select_search_hint">Search apps</string>
+    <string name="select_loading">Loading installed apps…</string>
+    <string name="select_empty">No matching apps.</string>
+    <string name="select_count_format">%1$d selected</string>
+
+    <!-- Configure limits -->
+    <string name="configure_title">Set daily limits</string>
+    <string name="configure_subtitle">Choose how long each app may be used per day. Tracking resets every day.</string>
+    <string name="configure_hours">Hours</string>
+    <string name="configure_minutes">Minutes</string>
+    <string name="configure_per_day">%1$s per day</string>
+    <string name="configure_start">Start tracking</string>
+    <string name="configure_invalid">Set a limit of at least 1 minute for every app.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Today</string>
+    <string name="dashboard_used_of_limit">%1$s of %2$s</string>
+    <string name="dashboard_remaining">%1$s left</string>
+    <string name="dashboard_blocked">Blocked until tomorrow</string>
+    <string name="dashboard_resets_at">Resets at %1$s</string>
+    <string name="dashboard_no_apps">No apps are being tracked.</string>
+    <string name="dashboard_disable_hint">Stopping tracking is intentionally difficult.</string>
+    <string name="dashboard_disable_button">Stop tracking</string>
+
+    <!-- Disable challenge -->
+    <string name="disable_title">Stop tracking?</string>
+    <string name="disable_explain">This removes all limits for the rest of the day. To confirm, type the phrase below exactly.</string>
+    <string name="disable_phrase_hint">Type the phrase</string>
+    <string name="disable_mismatch">The phrase does not match. Try again.</string>
+    <string name="disable_regenerate">New phrase</string>
+    <string name="disable_confirm">Stop tracking</string>
+
+    <!-- Block screen -->
+    <string name="block_title">Time is up</string>
+    <string name="block_message">%1$s has reached its daily limit.</string>
+    <string name="block_until_tomorrow">It will be available again tomorrow.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_tracking_name">Tracking</string>
+    <string name="notif_channel_tracking_desc">Ongoing notification while apps are being tracked.</string>
+    <string name="notif_channel_alerts_name">Limit alerts</string>
+    <string name="notif_channel_alerts_desc">Warnings as an app approaches its daily limit.</string>
+    <string name="notif_tracking_active">Tracking active</string>
+    <string name="notif_warning_title">%1$s</string>
+    <string name="notif_warning_text">%1$s left today</string>
+    <string name="notif_limit_title">Limit reached</string>
+    <string name="notif_limit_text">%1$s is blocked until tomorrow.</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ru">Русский</string>
+    <string name="settings_reset_time">Daily reset time</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_text">AppTracker limits daily app usage. Enforcement uses Android accessibility and overlay features and can be bypassed in system settings.</string>
+
+    <!-- Warnings -->
+    <string name="warn_accessibility_off_title">Enforcement is off</string>
+    <string name="warn_accessibility_off_text">The accessibility service is disabled, so blocking will not work. Tap to re-enable it.</string>
 </resources>

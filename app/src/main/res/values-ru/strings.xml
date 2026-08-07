@@ -1,0 +1,117 @@
+<resources>
+    <string name="app_name">AppTracker</string>
+
+    <!-- Generic actions -->
+    <string name="action_next">Далее</string>
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_confirm">Подтвердить</string>
+    <string name="action_continue">Продолжить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_go_home">На главный экран</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_grant">Разрешить</string>
+    <string name="action_open_settings">Открыть настройки</string>
+    <string name="action_change">Изменить</string>
+
+    <!-- Time formatting -->
+    <string name="time_h_m">%1$d ч %2$d мин</string>
+    <string name="time_m">%1$d мин</string>
+    <plurals name="minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
+    </plurals>
+    <plurals name="apps_tracked">
+        <item quantity="one">Отслеживается %d приложение</item>
+        <item quantity="few">Отслеживается %d приложения</item>
+        <item quantity="many">Отслеживается %d приложений</item>
+        <item quantity="other">Отслеживается %d приложения</item>
+    </plurals>
+
+    <!-- Onboarding / permissions -->
+    <string name="onboarding_title">Настройка AppTracker</string>
+    <string name="onboarding_subtitle">Предоставьте эти разрешения, чтобы AppTracker мог измерять и применять дневные лимиты.</string>
+    <string name="onboarding_disclaimer">Android не позволяет приложению по-настоящему завершать другое приложение без root-прав. При достижении лимита AppTracker сразу отправляет вас на главный экран и показывает блокирующий экран при каждой попытке открыть приложение. Настойчивый пользователь всё же может обойти это в системных настройках.</string>
+    <string name="onboarding_all_set">Все необходимые разрешения предоставлены.</string>
+    <string name="perm_status_granted">Предоставлено</string>
+    <string name="perm_status_required">Обязательно</string>
+    <string name="perm_status_recommended">Рекомендуется</string>
+    <string name="perm_usage_title">Доступ к статистике использования</string>
+    <string name="perm_usage_desc">Позволяет AppTracker считывать время использования приложений, чтобы дневные лимиты были точными.</string>
+    <string name="perm_accessibility_title">Служба специальных возможностей</string>
+    <string name="perm_accessibility_desc">Определяет приложение на переднем плане в реальном времени и применяет блокировку при достижении лимита.</string>
+    <string name="perm_overlay_title">Поверх других приложений</string>
+    <string name="perm_overlay_desc">Показывает полноэкранный блокирующий экран поверх заблокированного приложения.</string>
+    <string name="perm_notifications_title">Уведомления</string>
+    <string name="perm_notifications_desc">Отправляет предупреждения за 30, 10 и 1 минуту и уведомление о достижении лимита.</string>
+    <string name="perm_battery_title">Игнорировать оптимизацию батареи</string>
+    <string name="perm_battery_desc">Обеспечивает надёжность отслеживания, не давая системе останавливать службу в фоне.</string>
+
+    <!-- App selection -->
+    <string name="select_title">Выберите приложения для лимита</string>
+    <string name="select_subtitle">Показаны только установленные вами приложения. Системные скрыты.</string>
+    <string name="select_search_hint">Поиск приложений</string>
+    <string name="select_loading">Загрузка установленных приложений…</string>
+    <string name="select_empty">Нет подходящих приложений.</string>
+    <string name="select_count_format">Выбрано: %1$d</string>
+
+    <!-- Configure limits -->
+    <string name="configure_title">Установите дневные лимиты</string>
+    <string name="configure_subtitle">Укажите, сколько времени в день можно пользоваться каждым приложением. Лимит сбрасывается каждый день.</string>
+    <string name="configure_hours">Часы</string>
+    <string name="configure_minutes">Минуты</string>
+    <string name="configure_per_day">%1$s в день</string>
+    <string name="configure_start">Начать отслеживание</string>
+    <string name="configure_invalid">Задайте лимит не менее 1 минуты для каждого приложения.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Сегодня</string>
+    <string name="dashboard_used_of_limit">%1$s из %2$s</string>
+    <string name="dashboard_remaining">осталось %1$s</string>
+    <string name="dashboard_blocked">Заблокировано до завтра</string>
+    <string name="dashboard_resets_at">Сброс в %1$s</string>
+    <string name="dashboard_no_apps">Нет отслеживаемых приложений.</string>
+    <string name="dashboard_disable_hint">Остановить отслеживание намеренно непросто.</string>
+    <string name="dashboard_disable_button">Остановить отслеживание</string>
+
+    <!-- Disable challenge -->
+    <string name="disable_title">Остановить отслеживание?</string>
+    <string name="disable_explain">Это снимет все лимиты до конца дня. Для подтверждения введите фразу ниже в точности.</string>
+    <string name="disable_phrase_hint">Введите фразу</string>
+    <string name="disable_mismatch">Фраза не совпадает. Попробуйте снова.</string>
+    <string name="disable_regenerate">Новая фраза</string>
+    <string name="disable_confirm">Остановить</string>
+
+    <!-- Block screen -->
+    <string name="block_title">Время вышло</string>
+    <string name="block_message">%1$s достигло дневного лимита.</string>
+    <string name="block_until_tomorrow">Оно снова станет доступным завтра.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_tracking_name">Отслеживание</string>
+    <string name="notif_channel_tracking_desc">Постоянное уведомление, пока приложения отслеживаются.</string>
+    <string name="notif_channel_alerts_name">Оповещения о лимите</string>
+    <string name="notif_channel_alerts_desc">Предупреждения по мере приближения к дневному лимиту.</string>
+    <string name="notif_tracking_active">Отслеживание активно</string>
+    <string name="notif_warning_title">%1$s</string>
+    <string name="notif_warning_text">осталось %1$s сегодня</string>
+    <string name="notif_limit_title">Лимит достигнут</string>
+    <string name="notif_limit_text">%1$s заблокировано до завтра.</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_system">Как в системе</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ru">Русский</string>
+    <string name="settings_reset_time">Время сброса</string>
+    <string name="settings_permissions">Разрешения</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_about_text">AppTracker ограничивает ежедневное использование приложений. Блокировка использует специальные возможности и наложение поверх окон Android и может быть обойдена в системных настройках.</string>
+
+    <!-- Warnings -->
+    <string name="warn_accessibility_off_title">Блокировка отключена</string>
+    <string name="warn_accessibility_off_text">Служба специальных возможностей выключена, блокировка не работает. Нажмите, чтобы включить снова.</string>
+</resources>
