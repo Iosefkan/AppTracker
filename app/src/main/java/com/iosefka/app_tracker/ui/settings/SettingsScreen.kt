@@ -12,14 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iosefka.app_tracker.R
 import com.iosefka.app_tracker.ui.components.AngularCard
+import com.iosefka.app_tracker.ui.components.LabeledStepper
 import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
 import com.iosefka.app_tracker.util.LocaleManager
@@ -169,35 +165,21 @@ private fun ResetTimeDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                TimeStepper(stringResource(R.string.configure_hours), hour, 23) { hour = it }
-                TimeStepper(stringResource(R.string.configure_minutes), minute, 59) { minute = it }
+                LabeledStepper(
+                    label = stringResource(R.string.configure_hours),
+                    value = hour,
+                    onDecrement = { hour = (hour - 1 + 24) % 24 },
+                    onIncrement = { hour = (hour + 1) % 24 },
+                )
+                LabeledStepper(
+                    label = stringResource(R.string.configure_minutes),
+                    value = minute,
+                    onDecrement = { minute = (minute - 5 + 60) % 60 },
+                    onIncrement = { minute = (minute + 5) % 60 },
+                )
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(hour, minute) }) { Text(stringResource(R.string.action_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
-}
-
-@Composable
-private fun TimeStepper(label: String, value: Int, max: Int, onChange: (Int) -> Unit) {
-    val step = if (max == 59) 5 else 1
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedIconButton(onClick = { onChange(((value - step) + (max + 1)) % (max + 1)) }) {
-                Icon(Icons.Filled.Remove, contentDescription = null)
-            }
-            Text(
-                value.toString().padStart(2, '0'),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.width(48.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            OutlinedIconButton(onClick = { onChange((value + step) % (max + 1)) }) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-            }
-        }
-    }
 }

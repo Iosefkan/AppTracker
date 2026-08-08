@@ -2,12 +2,9 @@
     <string name="app_name">AppTracker</string>
 
     <!-- Generic actions -->
-    <string name="action_next">Next</string>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_confirm">Confirm</string>
     <string name="action_continue">Continue</string>
-    <string name="action_close">Close</string>
     <string name="action_go_home">Go to home screen</string>
     <string name="action_save">Save</string>
     <string name="action_settings">Settings</string>
@@ -30,10 +27,6 @@
     <!-- Time formatting -->
     <string name="time_h_m">%1$dh %2$dm</string>
     <string name="time_m">%1$dm</string>
-    <plurals name="minutes">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
     <plurals name="apps_tracked">
         <item quantity="one">Tracking %d app</item>
         <item quantity="other">Tracking %d apps</item>
@@ -43,7 +36,6 @@
     <string name="onboarding_title">Set up AppTracker</string>
     <string name="onboarding_subtitle">Grant these permissions so AppTracker can measure and enforce your daily limits.</string>
     <string name="onboarding_disclaimer">Android does not let an app truly kill another app without root. When a limit is reached, AppTracker immediately sends you to the home screen and covers the app with a block screen every time you reopen it. A determined user can still bypass this in system settings.</string>
-    <string name="onboarding_all_set">All required permissions granted.</string>
     <string name="perm_status_granted">Granted</string>
     <string name="perm_status_required">Required</string>
     <string name="perm_status_recommended">Recommended</string>
@@ -59,44 +51,31 @@
     <string name="perm_battery_desc">Keeps tracking reliable by preventing the system from stopping the service in the background.</string>
 
     <!-- App selection -->
-    <string name="select_title">Choose apps to limit</string>
     <string name="select_subtitle">Only your installed apps are shown. System apps are hidden.</string>
     <string name="select_search_hint">Search apps</string>
-    <string name="select_loading">Loading installed apps…</string>
     <string name="select_empty">No matching apps.</string>
     <string name="select_count_format">%1$d selected</string>
 
     <!-- Configure limits -->
     <string name="configure_title">Set daily limits</string>
-    <string name="configure_subtitle">Choose how long each app may be used per day. Tracking resets every day.</string>
     <string name="configure_hours">Hours</string>
     <string name="configure_minutes">Minutes</string>
     <string name="configure_per_day">%1$s per day</string>
-    <string name="configure_start">Start tracking</string>
-    <string name="configure_invalid">Set a limit of at least 1 minute for every app.</string>
 
     <!-- Dashboard -->
     <string name="dashboard_title">Today</string>
     <string name="dashboard_used_of_limit">%1$s of %2$s</string>
-    <string name="dashboard_remaining">%1$s left</string>
     <string name="dashboard_blocked">Blocked until tomorrow</string>
     <string name="dashboard_resets_at">Resets at %1$s</string>
-    <string name="dashboard_no_apps">No apps are being tracked.</string>
-    <string name="dashboard_disable_hint">Stopping tracking is intentionally difficult.</string>
-    <string name="dashboard_disable_button">Stop tracking</string>
     <string name="dashboard_left">left</string>
-    <string name="tag_live">Live</string>
     <string name="tag_blocked">Blocked</string>
     <string name="tag_today">Today</string>
-    <string name="tag_step">Step %1$d</string>
 
     <!-- Disable challenge -->
-    <string name="disable_title">Stop tracking?</string>
     <string name="disable_explain">This removes all limits for the rest of the day. To confirm, type the phrase below exactly.</string>
     <string name="disable_phrase_hint">Type the phrase</string>
     <string name="disable_mismatch">The phrase does not match. Try again.</string>
     <string name="disable_regenerate">New phrase</string>
-    <string name="disable_confirm">Stop tracking</string>
 
     <!-- Block screen -->
     <string name="block_title">Time is up</string>

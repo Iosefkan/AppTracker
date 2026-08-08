@@ -150,11 +150,6 @@ class TrackingEngine(
         }
     }
 
-    private fun stopTicker() {
-        tickerJob?.cancel()
-        tickerJob = null
-    }
-
     private suspend fun tick() = mutex.withLock {
         val now = SystemClock.elapsedRealtime()
         val elapsed = now - lastTickMark

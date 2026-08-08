@@ -9,16 +9,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-
-/** Backwards-compatible header — now the P5 slab with a diagonal slash. */
-@Composable
-fun AppHeader(
-    title: String,
-    modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null,
-    actions: @Composable () -> Unit = {},
-) = P5Header(title = title, modifier = modifier, onBack = onBack, actions = actions)
 
 /** Header + content over the ink/halftone backdrop, respecting the bottom nav inset. */
 @Composable
@@ -40,19 +30,13 @@ fun ScreenScaffold(
         ) {
             content(PaddingValues())
         }
-        if (bottomBar != null) {
-            Box(
-                Modifier
-                    .drawBehind { }
-                    .windowInsetsPadding(WindowInsets.navigationBars),
-            ) { bottomBar() }
-        } else {
-            Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
+        Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
+            bottomBar?.invoke()
         }
     }
 }
 
-/** Backwards-compatible card — now a P5 sliced-corner panel. */
+/** A P5 sliced-corner panel; the shared card used across screens. */
 @Composable
 fun AngularCard(
     modifier: Modifier = Modifier,
@@ -60,7 +44,7 @@ fun AngularCard(
     content: @Composable () -> Unit,
 ) = P5Panel(modifier = modifier, selected = selected, content = content)
 
-/** Backwards-compatible banner — now a P5 accent-bar panel. */
+/** An accent-bar info/warning banner. */
 @Composable
 fun InfoBanner(
     text: String,

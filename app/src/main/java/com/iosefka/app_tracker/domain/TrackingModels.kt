@@ -20,7 +20,6 @@ data class TrackedAppState(
 ) {
     val limitMillis: Long get() = limitMinutes * 60_000L
     val remainingMillis: Long get() = (limitMillis - usedMillis).coerceAtLeast(0L)
-    val isOverLimit: Boolean get() = usedMillis >= limitMillis
     val progress: Float
         get() = if (limitMillis <= 0L) 1f else (usedMillis.toFloat() / limitMillis).coerceIn(0f, 1f)
 }
@@ -35,7 +34,6 @@ data class TrackingState(
     val apps: List<TrackedAppState> = emptyList(),
 ) {
     fun app(pkg: String): TrackedAppState? = apps.firstOrNull { it.packageName == pkg }
-    fun isTracked(pkg: String): Boolean = apps.any { it.packageName == pkg }
 
     /** True when at least one app is actively tracked (drives the foreground service). */
     val anyActive: Boolean get() = apps.any { it.active }

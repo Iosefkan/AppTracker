@@ -14,8 +14,6 @@ object LocaleManager {
     private const val KEY = "lang"
     const val SYSTEM = "system"
 
-    val supportedTags = listOf(SYSTEM, "en", "ru")
-
     fun getPersistedLanguage(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, SYSTEM) ?: SYSTEM
 

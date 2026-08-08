@@ -3,7 +3,6 @@ package com.iosefka.app_tracker.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
 // Condensed, heavy, tightly-tracked type for the P5 look. Screens uppercase key labels themselves.
@@ -27,12 +26,4 @@ val AppTypography = Typography(
     labelLarge = TextStyle(fontFamily = Saira, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp, letterSpacing = 1.sp),
     labelMedium = TextStyle(fontFamily = Saira, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 1.sp),
     labelSmall = TextStyle(fontFamily = Saira, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 1.sp),
-)
-
-// Huge monospaced-feel countdown number for the dashboard hero.
-val NumberStyle: TextStyle = TextStyle(
-    fontFamily = Anton,
-    fontSize = 52.sp,
-    lineHeight = 52.sp,
-    textAlign = TextAlign.Start,
 )
