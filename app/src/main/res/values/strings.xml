@@ -14,6 +14,18 @@
     <string name="action_grant">Grant</string>
     <string name="action_open_settings">Open settings</string>
     <string name="action_change">Change</string>
+    <string name="action_activate">Activate</string>
+    <string name="action_deactivate">Deactivate</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_add_apps">Add apps</string>
+
+    <!-- Home / per-app -->
+    <string name="add_title">Add apps</string>
+    <string name="home_empty">No apps yet. Add an app to start limiting it.</string>
+    <string name="status_active">Active</string>
+    <string name="status_off">Off</string>
+    <string name="disable_title_app">Deactivate %1$s?</string>
 
     <!-- Time formatting -->
     <string name="time_h_m">%1$dh %2$dm</string>

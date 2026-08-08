@@ -1,4 +1,4 @@
-package com.iosefka.app_tracker.ui.dashboard
+package com.iosefka.app_tracker.ui.home
 
 import android.content.Context
 import androidx.compose.ui.graphics.ImageBitmap
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class DashboardViewModel(private val container: AppContainer) : ViewModel() {
+class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     val state: StateFlow<TrackingState> = container.trackingEngine.state
 
@@ -32,8 +32,11 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
     private val _challenge = MutableStateFlow(ChallengeUi())
     val challenge: StateFlow<ChallengeUi> = _challenge.asStateFlow()
 
+    /** Per-app deactivation code prompt. */
     data class ChallengeUi(
         val visible: Boolean = false,
+        val packageName: String = "",
+        val label: String = "",
         val phrase: String = "",
         val input: String = "",
         val error: Boolean = false,
@@ -45,8 +48,27 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
 
     suspend fun icon(pkg: String): ImageBitmap? = container.installedApps.iconFor(pkg)
 
-    fun openChallenge() {
-        _challenge.value = ChallengeUi(visible = true, phrase = ChallengeGenerator.generate())
+    fun activate(context: Context, pkg: String) {
+        viewModelScope.launch { TrackingController.activate(context.applicationContext, pkg) }
+    }
+
+    fun remove(context: Context, pkg: String) {
+        viewModelScope.launch { TrackingController.removeApp(context.applicationContext, pkg) }
+    }
+
+    fun setLimit(context: Context, pkg: String, minutes: Int) {
+        viewModelScope.launch { TrackingController.setLimit(context.applicationContext, pkg, minutes) }
+    }
+
+    // --- Deactivation challenge ---
+
+    fun openChallenge(pkg: String, label: String) {
+        _challenge.value = ChallengeUi(
+            visible = true,
+            packageName = pkg,
+            label = label,
+            phrase = ChallengeGenerator.generate(),
+        )
     }
 
     fun regenerate() {
@@ -61,16 +83,16 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
         _challenge.value = ChallengeUi()
     }
 
-    fun confirmStop(context: Context, onStopped: () -> Unit) {
+    fun confirmDeactivate(context: Context) {
         val c = _challenge.value
         if (!ChallengeGenerator.matches(c.phrase, c.input)) {
             _challenge.value = c.copy(error = true)
             return
         }
+        val pkg = c.packageName
         viewModelScope.launch {
-            TrackingController.stop(context.applicationContext)
+            TrackingController.deactivate(context.applicationContext, pkg)
             dismissChallenge()
-            onStopped()
         }
     }
 }

@@ -70,7 +70,7 @@ class TrackingForegroundService : Service() {
         }
         scope.launch {
             engine.state.collectLatest { state ->
-                if (!state.active) {
+                if (!state.anyActive) {
                     stopTracking()
                 } else {
                     notifications.updateTrackingNotification(trackingText(state))
@@ -85,7 +85,7 @@ class TrackingForegroundService : Service() {
     }
 
     private fun trackingText(state: TrackingState): String {
-        val count = state.apps.size
+        val count = state.apps.count { it.active }
         return resources.getQuantityString(R.plurals.apps_tracked, count, count)
     }
 

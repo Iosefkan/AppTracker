@@ -16,24 +16,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navigation
 import com.iosefka.app_tracker.appContainer
-import com.iosefka.app_tracker.ui.dashboard.DashboardScreen
-import com.iosefka.app_tracker.ui.dashboard.DashboardViewModel
+import com.iosefka.app_tracker.ui.addapps.AddAppsScreen
+import com.iosefka.app_tracker.ui.addapps.AddAppsViewModel
+import com.iosefka.app_tracker.ui.home.HomeScreen
+import com.iosefka.app_tracker.ui.home.HomeViewModel
 import com.iosefka.app_tracker.ui.onboarding.OnboardingScreen
 import com.iosefka.app_tracker.ui.onboarding.OnboardingViewModel
 import com.iosefka.app_tracker.ui.settings.SettingsScreen
 import com.iosefka.app_tracker.ui.settings.SettingsViewModel
-import com.iosefka.app_tracker.ui.setup.ConfigureScreen
-import com.iosefka.app_tracker.ui.setup.SelectScreen
-import com.iosefka.app_tracker.ui.setup.SetupViewModel
 
 private object Routes {
     const val ONBOARDING = "onboarding"
-    const val SETUP_GRAPH = "setup"
-    const val SELECT = "select"
-    const val CONFIGURE = "configure"
-    const val DASHBOARD = "dashboard"
+    const val HOME = "home"
+    const val ADD = "add"
     const val SETTINGS = "settings"
 }
 
@@ -49,11 +45,7 @@ fun AppRoot() {
 
     val navController = rememberNavController()
     val startDestination = remember {
-        when {
-            container.trackingEngine.state.value.active -> Routes.DASHBOARD
-            container.permissions.snapshot().requiredGranted -> Routes.SETUP_GRAPH
-            else -> Routes.ONBOARDING
-        }
+        if (container.permissions.snapshot().requiredGranted) Routes.HOME else Routes.ONBOARDING
     }
 
     NavHost(navController = navController, startDestination = startDestination) {
@@ -62,11 +54,11 @@ fun AppRoot() {
             OnboardingScreen(
                 vm = vm,
                 onDone = {
-                    // Reached from Settings while tracking: just go back. Otherwise continue setup.
-                    if (container.trackingEngine.state.value.active) {
+                    // Opened from Settings → go back; first-run onboarding → continue to Home.
+                    if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()
                     } else {
-                        navController.navigate(Routes.SETUP_GRAPH) {
+                        navController.navigate(Routes.HOME) {
                             popUpTo(Routes.ONBOARDING) { inclusive = true }
                         }
                     }
@@ -74,41 +66,21 @@ fun AppRoot() {
             )
         }
 
-        navigation(startDestination = Routes.SELECT, route = Routes.SETUP_GRAPH) {
-            composable(Routes.SELECT) { entry ->
-                val parent = remember(entry) { navController.getBackStackEntry(Routes.SETUP_GRAPH) }
-                val vm: SetupViewModel = viewModel(parent, factory = containerViewModelFactory { SetupViewModel(it) })
-                SelectScreen(
-                    vm = vm,
-                    onContinue = { navController.navigate(Routes.CONFIGURE) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                )
-            }
-            composable(Routes.CONFIGURE) { entry ->
-                val parent = remember(entry) { navController.getBackStackEntry(Routes.SETUP_GRAPH) }
-                val vm: SetupViewModel = viewModel(parent, factory = containerViewModelFactory { SetupViewModel(it) })
-                ConfigureScreen(
-                    vm = vm,
-                    onBack = { navController.popBackStack() },
-                    onStarted = {
-                        navController.navigate(Routes.DASHBOARD) {
-                            popUpTo(Routes.SETUP_GRAPH) { inclusive = true }
-                        }
-                    },
-                )
-            }
+        composable(Routes.HOME) {
+            val vm: HomeViewModel = viewModel(factory = containerViewModelFactory { HomeViewModel(it) })
+            HomeScreen(
+                vm = vm,
+                onAddApps = { navController.navigate(Routes.ADD) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+            )
         }
 
-        composable(Routes.DASHBOARD) {
-            val vm: DashboardViewModel = viewModel(factory = containerViewModelFactory { DashboardViewModel(it) })
-            DashboardScreen(
+        composable(Routes.ADD) {
+            val vm: AddAppsViewModel = viewModel(factory = containerViewModelFactory { AddAppsViewModel(it) })
+            AddAppsScreen(
                 vm = vm,
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                onStopped = {
-                    navController.navigate(Routes.SETUP_GRAPH) {
-                        popUpTo(Routes.DASHBOARD) { inclusive = true }
-                    }
-                },
+                onBack = { navController.popBackStack() },
+                onAdded = { navController.popBackStack() },
             )
         }
 

@@ -14,6 +14,18 @@
     <string name="action_grant">Разрешить</string>
     <string name="action_open_settings">Открыть настройки</string>
     <string name="action_change">Изменить</string>
+    <string name="action_activate">Включить</string>
+    <string name="action_deactivate">Отключить</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_remove">Удалить</string>
+    <string name="action_add_apps">Добавить приложения</string>
+
+    <!-- Home / per-app -->
+    <string name="add_title">Добавить приложения</string>
+    <string name="home_empty">Пока нет приложений. Добавьте приложение, чтобы ограничить его.</string>
+    <string name="status_active">Активно</string>
+    <string name="status_off">Выкл</string>
+    <string name="disable_title_app">Отключить %1$s?</string>
 
     <!-- Time formatting -->
     <string name="time_h_m">%1$d ч %2$d мин</string>

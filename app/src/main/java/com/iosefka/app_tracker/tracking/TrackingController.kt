@@ -2,21 +2,42 @@ package com.iosefka.app_tracker.tracking
 
 import android.content.Context
 import com.iosefka.app_tracker.appContainer
+import com.iosefka.app_tracker.di.AppContainer
 import com.iosefka.app_tracker.domain.TrackedAppState
 
-/** Central entry point for starting/stopping tracking (engine + foreground service + alerts). */
+/** Per-app tracking operations, coordinating the engine, the foreground service, and alerts. */
 object TrackingController {
 
-    suspend fun start(context: Context, selected: List<TrackedAppState>) {
+    suspend fun addApps(context: Context, apps: List<TrackedAppState>) {
+        context.appContainer.trackingEngine.addApps(apps)
+    }
+
+    suspend fun removeApp(context: Context, pkg: String) {
         val container = context.appContainer
-        container.trackingEngine.startTracking(selected)
+        container.trackingEngine.removeApp(pkg)
+        stopServiceIfIdle(context, container)
+    }
+
+    suspend fun setLimit(context: Context, pkg: String, minutes: Int) {
+        context.appContainer.trackingEngine.setLimit(pkg, minutes)
+    }
+
+    suspend fun activate(context: Context, pkg: String) {
+        context.appContainer.trackingEngine.activateApp(pkg)
         TrackingForegroundService.start(context)
     }
 
-    suspend fun stop(context: Context) {
+    suspend fun deactivate(context: Context, pkg: String) {
         val container = context.appContainer
-        container.trackingEngine.stopTracking()
-        TrackingForegroundService.stop(context)
-        container.notifications.cancelAllAlerts()
+        container.trackingEngine.deactivateApp(pkg)
+        container.notifications.cancelForApp(pkg)
+        stopServiceIfIdle(context, container)
+    }
+
+    private fun stopServiceIfIdle(context: Context, container: AppContainer) {
+        if (!container.trackingEngine.state.value.anyActive) {
+            TrackingForegroundService.stop(context)
+            container.notifications.cancelAllAlerts()
+        }
     }
 }

@@ -11,6 +11,8 @@ data class TrackedAppState(
     val packageName: String,
     val label: String,
     val limitMinutes: Int,
+    /** Whether this app is currently being tracked/enforced. Toggled per app. */
+    val active: Boolean = false,
     val usedMillis: Long = 0L,
     val blocked: Boolean = false,
     /** Bitmask of already-fired warning thresholds; see [Thresholds]. */
@@ -29,12 +31,14 @@ data class TrackedAppState(
  */
 @Serializable
 data class TrackingState(
-    val active: Boolean = false,
     val date: String = "",
     val apps: List<TrackedAppState> = emptyList(),
 ) {
     fun app(pkg: String): TrackedAppState? = apps.firstOrNull { it.packageName == pkg }
     fun isTracked(pkg: String): Boolean = apps.any { it.packageName == pkg }
+
+    /** True when at least one app is actively tracked (drives the foreground service). */
+    val anyActive: Boolean get() = apps.any { it.active }
 }
 
 /** Warning thresholds, in minutes remaining, and their bitmask positions. */

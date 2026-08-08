@@ -84,6 +84,12 @@ class Notifications(context: Context) {
         manager.cancelAll()
     }
 
+    /** Clears the warning + limit alerts for a single app (used when it is deactivated). */
+    fun cancelForApp(pkg: String) {
+        manager.cancel(warningId(pkg))
+        manager.cancel(limitId(pkg))
+    }
+
     private fun notify(id: Int, notification: Notification) {
         // POST_NOTIFICATIONS is enforced by the OS; if denied, this is a no-op.
         if (NotificationManagerCompat.from(appContext).areNotificationsEnabled()) {

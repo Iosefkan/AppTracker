@@ -1,4 +1,4 @@
-package com.iosefka.app_tracker.ui.dashboard
+package com.iosefka.app_tracker.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,10 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,9 +33,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -53,6 +57,8 @@ import com.iosefka.app_tracker.appContainer
 import com.iosefka.app_tracker.domain.TrackedAppState
 import com.iosefka.app_tracker.ui.components.AngularCard
 import com.iosefka.app_tracker.ui.components.InfoBanner
+import com.iosefka.app_tracker.ui.components.P5OutlineButton
+import com.iosefka.app_tracker.ui.components.P5PrimaryButton
 import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
 import com.iosefka.app_tracker.ui.theme.AccentDanger
@@ -61,22 +67,26 @@ import com.iosefka.app_tracker.ui.theme.P5
 import com.iosefka.app_tracker.util.TimeFormat
 
 @Composable
-fun DashboardScreen(
-    vm: DashboardViewModel,
+fun HomeScreen(
+    vm: HomeViewModel,
+    onAddApps: () -> Unit,
     onOpenSettings: () -> Unit,
-    onStopped: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val resetText by vm.resetTimeText.collectAsStateWithLifecycle()
     val accessibilityOn by vm.accessibilityOn.collectAsStateWithLifecycle()
     val challenge by vm.challenge.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var editing by remember { mutableStateOf<TrackedAppState?>(null) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshWarnings() }
 
     ScreenScaffold(
         title = stringResource(R.string.dashboard_title),
         headerActions = {
+            IconButton(onClick = onAddApps) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_apps))
+            }
             IconButton(onClick = onOpenSettings) {
                 Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.action_settings))
             }
@@ -104,43 +114,77 @@ fun DashboardScreen(
             }
 
             item {
-                Text(
-                    text = stringResource(R.string.dashboard_resets_at, resetText),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            if (state.apps.isEmpty()) {
-                item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    P5Tag(stringResource(R.string.tag_today))
+                    Spacer(Modifier.width(10.dp))
                     Text(
-                        stringResource(R.string.dashboard_no_apps),
+                        text = stringResource(R.string.dashboard_resets_at, resetText),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            items(state.apps, key = { it.packageName }) { app ->
-                UsageCard(app = app, vm = vm)
+            if (state.apps.isEmpty()) {
+                item { EmptyState(onAddApps = onAddApps) }
+            } else {
+                items(state.apps, key = { it.packageName }) { app ->
+                    AppRow(
+                        app = app,
+                        vm = vm,
+                        onEdit = { editing = app },
+                    )
+                }
             }
-
-            item { DisableSection(onStop = vm::openChallenge) }
         }
     }
 
+    editing?.let { app ->
+        EditLimitDialog(
+            app = app,
+            onSave = { minutes ->
+                vm.setLimit(context, app.packageName, minutes)
+                editing = null
+            },
+            onDismiss = { editing = null },
+        )
+    }
+
     if (challenge.visible) {
-        DisableChallengeDialog(
+        DeactivateDialog(
             state = challenge,
             onInput = vm::onInput,
             onRegenerate = vm::regenerate,
-            onConfirm = { vm.confirmStop(context) { onStopped() } },
+            onConfirm = { vm.confirmDeactivate(context) },
             onDismiss = vm::dismissChallenge,
         )
     }
 }
 
 @Composable
-private fun UsageCard(app: TrackedAppState, vm: DashboardViewModel) {
+private fun EmptyState(onAddApps: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            stringResource(R.string.home_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(20.dp))
+        P5PrimaryButton(
+            text = stringResource(R.string.action_add_apps),
+            onClick = onAddApps,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun AppRow(app: TrackedAppState, vm: HomeViewModel, onEdit: () -> Unit) {
     val context = LocalContext.current
     val icon by produceState<ImageBitmap?>(initialValue = null, app.packageName) {
         value = vm.icon(app.packageName)
@@ -164,53 +208,95 @@ private fun UsageCard(app: TrackedAppState, vm: DashboardViewModel) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(8.dp))
-                if (app.blocked) {
-                    P5Tag(stringResource(R.string.tag_blocked), background = P5.Danger, contentColor = P5.Bone)
-                } else {
-                    P5Tag(stringResource(R.string.tag_live))
-                }
+                StatusTag(app)
             }
+
             Spacer(Modifier.height(14.dp))
-            if (app.blocked) {
+
+            if (app.active) {
+                if (app.blocked) {
+                    Text(
+                        stringResource(R.string.dashboard_blocked).uppercase(),
+                        style = MaterialTheme.typography.headlineSmall.copy(fontStyle = FontStyle.Italic),
+                        color = AccentDanger,
+                    )
+                } else {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            TimeFormat.formatDuration(context, app.remainingMillis, ceilMinutes = true),
+                            style = MaterialTheme.typography.headlineMedium.copy(fontStyle = FontStyle.Italic),
+                            color = barColor,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.dashboard_left).uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                AngularProgress(fraction = app.progress, color = barColor)
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.dashboard_blocked).uppercase(),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontStyle = FontStyle.Italic),
-                    color = AccentDanger,
+                    stringResource(
+                        R.string.dashboard_used_of_limit,
+                        TimeFormat.formatDuration(context, app.usedMillis),
+                        TimeFormat.formatDuration(context, app.limitMillis),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(16.dp))
+                P5OutlineButton(
+                    text = stringResource(R.string.action_deactivate),
+                    onClick = { vm.openChallenge(app.packageName, app.label) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        TimeFormat.formatDuration(context, app.remainingMillis, ceilMinutes = true),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontStyle = FontStyle.Italic),
-                        color = barColor,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.dashboard_left).uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
+                Text(
+                    stringResource(R.string.configure_per_day, TimeFormat.formatDuration(context, app.limitMillis)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(16.dp))
+                P5PrimaryButton(
+                    text = stringResource(R.string.action_activate),
+                    onClick = { vm.activate(context, app.packageName) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { vm.remove(context, app.packageName) }) {
+                        Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            AngularProgress(fraction = app.progress, color = barColor)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(
-                    R.string.dashboard_used_of_limit,
-                    TimeFormat.formatDuration(context, app.usedMillis),
-                    TimeFormat.formatDuration(context, app.limitMillis),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
 
 @Composable
-private fun AngularProgress(fraction: Float, color: androidx.compose.ui.graphics.Color) {
+private fun StatusTag(app: TrackedAppState) {
+    when {
+        app.active && app.blocked ->
+            P5Tag(stringResource(R.string.tag_blocked), background = P5.Danger, contentColor = P5.Bone)
+        app.active ->
+            P5Tag(stringResource(R.string.status_active))
+        else ->
+            P5Tag(
+                stringResource(R.string.status_off),
+                background = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+    }
+}
+
+@Composable
+private fun AngularProgress(fraction: Float, color: Color) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -244,25 +330,8 @@ private fun IconOrPlaceholder(icon: ImageBitmap?, label: String, size: Int) {
 }
 
 @Composable
-private fun DisableSection(onStop: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Spacer(Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.dashboard_disable_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(4.dp))
-        TextButton(onClick = onStop) {
-            Text(stringResource(R.string.dashboard_disable_button), color = MaterialTheme.colorScheme.error)
-        }
-    }
-}
-
-@Composable
-private fun DisableChallengeDialog(
-    state: DashboardViewModel.ChallengeUi,
+private fun DeactivateDialog(
+    state: HomeViewModel.ChallengeUi,
     onInput: (String) -> Unit,
     onRegenerate: () -> Unit,
     onConfirm: () -> Unit,
@@ -270,18 +339,12 @@ private fun DisableChallengeDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.disable_title)) },
+        title = { Text(stringResource(R.string.disable_title_app, state.label)) },
         text = {
             Column {
-                Text(
-                    stringResource(R.string.disable_explain),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Text(stringResource(R.string.disable_explain), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(16.dp))
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                     SelectionContainer {
                         Text(
                             state.phrase,
@@ -293,9 +356,7 @@ private fun DisableChallengeDialog(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onRegenerate) {
-                    Text(stringResource(R.string.disable_regenerate))
-                }
+                TextButton(onClick = onRegenerate) { Text(stringResource(R.string.disable_regenerate)) }
                 OutlinedTextField(
                     value = state.input,
                     onValueChange = onInput,
@@ -316,7 +377,7 @@ private fun DisableChallengeDialog(
         },
         confirmButton = {
             Button(onClick = onConfirm, enabled = state.input.isNotBlank()) {
-                Text(stringResource(R.string.disable_confirm))
+                Text(stringResource(R.string.action_deactivate))
             }
         },
         dismissButton = {

@@ -71,7 +71,7 @@ class TrackingEngine(
             rolloverIfNeeded()
             seedFromUsageStats()
             _loaded.value = true
-            if (_state.value.active) startTicker()
+            startTicker()
         }
         scope.launch { settingsStore.resetHour.collect { resetHour = it } }
         scope.launch { settingsStore.resetMinute.collect { resetMinute = it } }
@@ -83,31 +83,59 @@ class TrackingEngine(
 
     fun isTrackedBlocked(pkg: String?): Boolean {
         if (pkg == null) return false
-        val s = _state.value
-        return s.active && s.app(pkg)?.blocked == true
+        val app = _state.value.app(pkg) ?: return false
+        return app.active && app.blocked
     }
 
-    /** Ensures the accrual ticker is running when tracking is active (called by the foreground service). */
+    /** Ensures the accrual ticker is running (called by the foreground and accessibility services). */
     fun ensureStarted() {
-        if (_state.value.active) startTicker()
+        startTicker()
     }
 
-    suspend fun startTracking(selected: List<TrackedAppState>) = mutex.withLock {
-        val key = DayKey.current(resetHour, resetMinute)
-        _state.value = TrackingState(
-            active = true,
-            date = key,
-            apps = UsageLogic.rollOver(selected),
+    /** Adds apps to the tracking list (inactive, counters cleared). Existing apps are kept. */
+    suspend fun addApps(newApps: List<TrackedAppState>) = mutex.withLock {
+        if (newApps.isEmpty()) return@withLock
+        val existing = _state.value.apps
+        val existingPkgs = existing.mapTo(HashSet()) { it.packageName }
+        val toAdd = newApps
+            .filter { it.packageName !in existingPkgs }
+            .map { it.copy(active = false, usedMillis = 0L, blocked = false, thresholdsFired = 0) }
+        if (toAdd.isEmpty()) return@withLock
+        val date = _state.value.date.ifEmpty { DayKey.current(resetHour, resetMinute) }
+        _state.value = _state.value.copy(date = date, apps = existing + toAdd)
+        persist(force = true)
+    }
+
+    suspend fun removeApp(pkg: String) = mutex.withLock {
+        _state.value = _state.value.copy(apps = _state.value.apps.filterNot { it.packageName == pkg })
+        persist(force = true)
+    }
+
+    /** Changes an app's daily limit — only allowed while the app is inactive. */
+    suspend fun setLimit(pkg: String, minutes: Int) = mutex.withLock {
+        _state.value = _state.value.copy(
+            apps = _state.value.apps.map {
+                if (it.packageName == pkg && !it.active) it.copy(limitMinutes = minutes.coerceAtLeast(1)) else it
+            },
+        )
+        persist(force = true)
+    }
+
+    suspend fun activateApp(pkg: String) = mutex.withLock {
+        _state.value = _state.value.copy(
+            apps = _state.value.apps.map {
+                if (it.packageName == pkg) it.copy(active = true, blocked = it.usedMillis >= it.limitMillis) else it
+            },
         )
         lastTickMark = SystemClock.elapsedRealtime()
         persist(force = true)
         startTicker()
     }
 
-    suspend fun stopTracking() = mutex.withLock {
-        stopTicker()
-        foregroundPkg = null
-        _state.value = TrackingState(active = false)
+    suspend fun deactivateApp(pkg: String) = mutex.withLock {
+        _state.value = _state.value.copy(
+            apps = _state.value.apps.map { if (it.packageName == pkg) it.copy(active = false) else it },
+        )
         persist(force = true)
     }
 
@@ -132,10 +160,9 @@ class TrackingEngine(
         val elapsed = now - lastTickMark
         lastTickMark = now
 
-        if (!_state.value.active) return@withLock
         rolloverIfNeeded()
 
-        // Only count time when the screen is on and a tracked, unblocked app is in front.
+        // Only count time when the screen is on and an active, unblocked tracked app is in front.
         if (!powerManager.isInteractive) {
             maybePersist(now)
             return@withLock
@@ -148,7 +175,7 @@ class TrackingEngine(
             return@withLock
         }
         val app = _state.value.app(pkg)
-        if (app == null || app.blocked) {
+        if (app == null || !app.active || app.blocked) {
             maybePersist(now)
             return@withLock
         }
@@ -176,10 +203,11 @@ class TrackingEngine(
     private fun seedFromUsageStats() {
         val seeder = usageSeeder ?: return
         val s = _state.value
-        if (!s.active || s.apps.isEmpty()) return
+        val activeApps = s.apps.filter { it.active }
+        if (activeApps.isEmpty()) return
         val since = DayKey.dayStartEpochMillis(s.date, resetHour, resetMinute)
         if (since <= 0L) return
-        val measured = seeder(s.apps.map { it.packageName }.toSet(), since, System.currentTimeMillis())
+        val measured = seeder(activeApps.map { it.packageName }.toSet(), since, System.currentTimeMillis())
         if (measured.isEmpty()) return
         _state.value = s.copy(
             apps = s.apps.map { app ->

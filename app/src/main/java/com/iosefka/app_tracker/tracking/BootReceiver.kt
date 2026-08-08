@@ -20,8 +20,8 @@ class BootReceiver : BroadcastReceiver() {
         val appContext = context.applicationContext
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                val active = appContext.appContainer.trackingStore.get().active
-                if (active) {
+                val anyActive = appContext.appContainer.trackingStore.get().anyActive
+                if (anyActive) {
                     // Starting a foreground service from BOOT_COMPLETED is an allowed exemption.
                     TrackingForegroundService.start(appContext)
                 }
