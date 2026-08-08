@@ -1,6 +1,7 @@
 package com.iosefka.app_tracker.ui.setup
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import com.iosefka.app_tracker.ui.components.P5Tag
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,7 +40,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iosefka.app_tracker.R
 import com.iosefka.app_tracker.domain.InstalledApp
 import com.iosefka.app_tracker.ui.components.AngularCard
+import com.iosefka.app_tracker.ui.components.P5PrimaryButton
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
+import com.iosefka.app_tracker.ui.theme.P5
 
 @Composable
 fun SelectScreen(
@@ -56,30 +60,32 @@ fun SelectScreen(
             }
         },
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                Button(
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(P5.Ink)
+                    .padding(16.dp),
+            ) {
+                P5PrimaryButton(
+                    text = stringResource(R.string.action_continue) +
+                        "  ·  " + stringResource(R.string.select_count_format, state.selected.size),
                     onClick = onContinue,
                     enabled = state.canContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .height(52.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.action_continue) +
-                            "  ·  " + stringResource(R.string.select_count_format, state.selected.size),
-                    )
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
     ) {
         Column(Modifier.fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.select_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                P5Tag(stringResource(R.string.tag_step, 1))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.select_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             OutlinedTextField(
                 value = state.query,
                 onValueChange = vm::setQuery,

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iosefka.app_tracker.R
 import com.iosefka.app_tracker.ui.components.AngularCard
+import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
 import com.iosefka.app_tracker.util.LocaleManager
 import com.iosefka.app_tracker.util.TimeFormat
@@ -129,12 +130,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingsSection(title: String, content: @Composable () -> Unit) {
     Column {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+        P5Tag(title, modifier = Modifier.padding(bottom = 10.dp))
         AngularCard(modifier = Modifier.fillMaxWidth()) { Column { content() } }
     }
 }
@@ -168,7 +164,11 @@ private fun ResetTimeDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_reset_time)) },
         text = {
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
                 TimeStepper(stringResource(R.string.configure_hours), hour, 23) { hour = it }
                 TimeStepper(stringResource(R.string.configure_minutes), minute, 59) { minute = it }
             }

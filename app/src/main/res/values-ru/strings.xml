@@ -76,6 +76,11 @@
     <string name="dashboard_no_apps">Нет отслеживаемых приложений.</string>
     <string name="dashboard_disable_hint">Остановить отслеживание намеренно непросто.</string>
     <string name="dashboard_disable_button">Остановить отслеживание</string>
+    <string name="dashboard_left">осталось</string>
+    <string name="tag_live">Активно</string>
+    <string name="tag_blocked">Блок</string>
+    <string name="tag_today">Сегодня</string>
+    <string name="tag_step">Шаг %1$d</string>
 
     <!-- Disable challenge -->
     <string name="disable_title">Остановить отслеживание?</string>

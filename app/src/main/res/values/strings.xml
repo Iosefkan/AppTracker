@@ -72,6 +72,11 @@
     <string name="dashboard_no_apps">No apps are being tracked.</string>
     <string name="dashboard_disable_hint">Stopping tracking is intentionally difficult.</string>
     <string name="dashboard_disable_button">Stop tracking</string>
+    <string name="dashboard_left">left</string>
+    <string name="tag_live">Live</string>
+    <string name="tag_blocked">Blocked</string>
+    <string name="tag_today">Today</string>
+    <string name="tag_step">Step %1$d</string>
 
     <!-- Disable challenge -->
     <string name="disable_title">Stop tracking?</string>

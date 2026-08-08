@@ -2,60 +2,22 @@ package com.iosefka.app_tracker.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// --- Light green scheme ---
-val md_primary_light = Color(0xFF2E7D32)
-val md_onPrimary_light = Color(0xFFFFFFFF)
-val md_primaryContainer_light = Color(0xFFA5D6A7)
-val md_onPrimaryContainer_light = Color(0xFF06280E)
-val md_secondary_light = Color(0xFF4C6B4F)
-val md_onSecondary_light = Color(0xFFFFFFFF)
-val md_secondaryContainer_light = Color(0xFFCDE9CC)
-val md_onSecondaryContainer_light = Color(0xFF0A2712)
-val md_tertiary_light = Color(0xFF386A20)
-val md_onTertiary_light = Color(0xFFFFFFFF)
-val md_tertiaryContainer_light = Color(0xFFB7F397)
-val md_onTertiaryContainer_light = Color(0xFF082100)
-val md_background_light = Color(0xFFF3FAF3)
-val md_onBackground_light = Color(0xFF111B12)
-val md_surface_light = Color(0xFFF3FAF3)
-val md_onSurface_light = Color(0xFF111B12)
-val md_surfaceVariant_light = Color(0xFFDCE6DB)
-val md_onSurfaceVariant_light = Color(0xFF414942)
-val md_surfaceContainer_light = Color(0xFFE7F1E6)
-val md_outline_light = Color(0xFF717971)
-val md_outlineVariant_light = Color(0xFFC0C9BE)
-val md_error_light = Color(0xFFBA1A1A)
-val md_onError_light = Color(0xFFFFFFFF)
-val md_errorContainer_light = Color(0xFFFFDAD6)
-val md_onErrorContainer_light = Color(0xFF410002)
+/**
+ * Persona-5-inspired palette: hard black-and-white color blocking with acid green standing in
+ * for P5's signature red. Used directly by the P5 components for a guaranteed high-contrast look.
+ */
+object P5 {
+    val Ink = Color(0xFF0A0A0A)      // near-black base
+    val Ink2 = Color(0xFF141414)     // raised panel
+    val Ink3 = Color(0xFF1E1E1E)     // variant / track
+    val Bone = Color(0xFFF3FFF7)     // off-white text
+    val Acid = Color(0xFF15E062)     // primary acid green
+    val AcidDim = Color(0xFF0E7C3B)  // darker green
+    val Lime = Color(0xFFB4FF36)     // lime pop / secondary
+    val Teal = Color(0xFF00C6A0)     // tertiary green
+    val Danger = Color(0xFFFF3B30)   // warnings / blocked (P5 keeps red for alerts)
+}
 
-// --- Dark green scheme ---
-val md_primary_dark = Color(0xFF7CDB84)
-val md_onPrimary_dark = Color(0xFF00390F)
-val md_primaryContainer_dark = Color(0xFF1B5E20)
-val md_onPrimaryContainer_dark = Color(0xFFC8F5C8)
-val md_secondary_dark = Color(0xFFB3CCB0)
-val md_onSecondary_dark = Color(0xFF1F3520)
-val md_secondaryContainer_dark = Color(0xFF354B35)
-val md_onSecondaryContainer_dark = Color(0xFFCFE9CC)
-val md_tertiary_dark = Color(0xFF9CD67D)
-val md_onTertiary_dark = Color(0xFF123800)
-val md_tertiaryContainer_dark = Color(0xFF275000)
-val md_onTertiaryContainer_dark = Color(0xFFB7F397)
-val md_background_dark = Color(0xFF0D1511)
-val md_onBackground_dark = Color(0xFFDFE4DC)
-val md_surface_dark = Color(0xFF0D1511)
-val md_onSurface_dark = Color(0xFFDFE4DC)
-val md_surfaceVariant_dark = Color(0xFF414942)
-val md_onSurfaceVariant_dark = Color(0xFFC0C9BE)
-val md_surfaceContainer_dark = Color(0xFF17211A)
-val md_outline_dark = Color(0xFF8A938A)
-val md_outlineVariant_dark = Color(0xFF414942)
-val md_error_dark = Color(0xFFFFB4AB)
-val md_onError_dark = Color(0xFF690005)
-val md_errorContainer_dark = Color(0xFF93000A)
-val md_onErrorContainer_dark = Color(0xFFFFDAD6)
-
-// Custom accents used for progress states (not part of the Material scheme).
-val AccentWarning = Color(0xFFF0A020) // approaching limit
-val AccentDanger = Color(0xFFCF3A2E)  // limit reached / blocked
+// Progress-state accents used on the dashboard.
+val AccentWarning = Color(0xFFF5B301) // approaching limit
+val AccentDanger = Color(0xFFFF3B30)  // limit reached / blocked

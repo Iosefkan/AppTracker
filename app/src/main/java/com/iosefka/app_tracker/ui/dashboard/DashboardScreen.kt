@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,9 +53,11 @@ import com.iosefka.app_tracker.appContainer
 import com.iosefka.app_tracker.domain.TrackedAppState
 import com.iosefka.app_tracker.ui.components.AngularCard
 import com.iosefka.app_tracker.ui.components.InfoBanner
+import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
 import com.iosefka.app_tracker.ui.theme.AccentDanger
 import com.iosefka.app_tracker.ui.theme.AccentWarning
+import com.iosefka.app_tracker.ui.theme.P5
 import com.iosefka.app_tracker.util.TimeFormat
 
 @Composable
@@ -149,47 +152,59 @@ private fun UsageCard(app: TrackedAppState, vm: DashboardViewModel) {
     }
 
     AngularCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconOrPlaceholder(icon, app.label, 40)
+                IconOrPlaceholder(icon, app.label, 44)
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        app.label,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        stringResource(
-                            R.string.dashboard_used_of_limit,
-                            TimeFormat.formatDuration(context, app.usedMillis),
-                            TimeFormat.formatDuration(context, app.limitMillis),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Text(
+                    app.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                if (app.blocked) {
+                    P5Tag(stringResource(R.string.tag_blocked), background = P5.Danger, contentColor = P5.Bone)
+                } else {
+                    P5Tag(stringResource(R.string.tag_live))
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            AngularProgress(fraction = app.progress, color = barColor)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(14.dp))
             if (app.blocked) {
                 Text(
-                    stringResource(R.string.dashboard_blocked),
-                    style = MaterialTheme.typography.labelLarge,
+                    stringResource(R.string.dashboard_blocked).uppercase(),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontStyle = FontStyle.Italic),
                     color = AccentDanger,
                 )
             } else {
-                Text(
-                    stringResource(
-                        R.string.dashboard_remaining,
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
                         TimeFormat.formatDuration(context, app.remainingMillis, ceilMinutes = true),
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                        style = MaterialTheme.typography.headlineMedium.copy(fontStyle = FontStyle.Italic),
+                        color = barColor,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.dashboard_left).uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
             }
+            Spacer(Modifier.height(12.dp))
+            AngularProgress(fraction = app.progress, color = barColor)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(
+                    R.string.dashboard_used_of_limit,
+                    TimeFormat.formatDuration(context, app.usedMillis),
+                    TimeFormat.formatDuration(context, app.limitMillis),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

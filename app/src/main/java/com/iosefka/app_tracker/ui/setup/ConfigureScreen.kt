@@ -1,6 +1,8 @@
 package com.iosefka.app_tracker.ui.setup
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,7 +36,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iosefka.app_tracker.R
 import com.iosefka.app_tracker.domain.InstalledApp
 import com.iosefka.app_tracker.ui.components.AngularCard
+import com.iosefka.app_tracker.ui.components.P5PrimaryButton
+import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
+import com.iosefka.app_tracker.ui.theme.P5
 import com.iosefka.app_tracker.util.TimeFormat
 
 @Composable
@@ -50,17 +55,18 @@ fun ConfigureScreen(
         title = stringResource(R.string.configure_title),
         onBack = onBack,
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                Button(
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(P5.Ink)
+                    .padding(16.dp),
+            ) {
+                P5PrimaryButton(
+                    text = stringResource(R.string.configure_start),
                     onClick = { vm.startTracking(context) { onStarted() } },
                     enabled = state.canStart,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .height(52.dp),
-                ) {
-                    Text(stringResource(R.string.configure_start))
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
     ) {
@@ -70,11 +76,15 @@ fun ConfigureScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text(
-                    text = stringResource(R.string.configure_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column {
+                    P5Tag(stringResource(R.string.tag_step, 2))
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.configure_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             items(state.selectedApps, key = { it.packageName }) { app ->
                 val minutes = state.limitsMinutes[app.packageName] ?: SetupViewModel.DEFAULT_LIMIT_MINUTES

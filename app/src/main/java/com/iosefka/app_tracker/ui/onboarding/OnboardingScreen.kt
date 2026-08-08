@@ -3,7 +3,9 @@ package com.iosefka.app_tracker.ui.onboarding
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,7 +32,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iosefka.app_tracker.R
 import com.iosefka.app_tracker.ui.components.AngularCard
 import com.iosefka.app_tracker.ui.components.InfoBanner
+import com.iosefka.app_tracker.ui.components.P5PrimaryButton
+import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
+import com.iosefka.app_tracker.ui.theme.P5
 
 @Composable
 fun OnboardingScreen(
@@ -57,20 +62,21 @@ fun OnboardingScreen(
     ScreenScaffold(
         title = stringResource(R.string.onboarding_title),
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                Button(
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(P5.Ink)
+                    .padding(16.dp),
+            ) {
+                P5PrimaryButton(
+                    text = stringResource(R.string.action_continue),
                     onClick = {
                         vm.markOnboardingComplete()
                         onDone()
                     },
                     enabled = statuses.requiredGranted,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .height(52.dp),
-                ) {
-                    Text(stringResource(R.string.action_continue))
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
     ) {
@@ -80,11 +86,15 @@ fun OnboardingScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text(
-                    text = stringResource(R.string.onboarding_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column {
+                    P5Tag(stringResource(R.string.settings_permissions))
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.onboarding_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             item { InfoBanner(text = stringResource(R.string.onboarding_disclaimer)) }
 

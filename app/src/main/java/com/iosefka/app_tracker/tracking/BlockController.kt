@@ -12,6 +12,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
 import com.iosefka.app_tracker.R
 
 /**
@@ -71,7 +72,7 @@ class BlockController(context: Context) {
 
     private fun buildView(appLabel: String, onGoHome: () -> Unit): View {
         val root = FrameLayout(appContext).apply {
-            setBackgroundColor(Color.parseColor("#0D1511"))
+            setBackgroundColor(Color.parseColor("#0A0A0A"))
             isFocusableInTouchMode = true
             setOnKeyListener { _, keyCode, event ->
                 // Swallow BACK so the user can't slip back into the blocked app.
@@ -84,6 +85,13 @@ class BlockController(context: Context) {
             }
         }
 
+        val heavy = try {
+            ResourcesCompat.getFont(appContext, R.font.saira_condensed_black)
+        } catch (_: Exception) {
+            android.graphics.Typeface.DEFAULT_BOLD
+        }
+        val italicHeavy = android.graphics.Typeface.create(heavy, android.graphics.Typeface.ITALIC)
+
         val column = LinearLayout(appContext).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -91,12 +99,19 @@ class BlockController(context: Context) {
             setPadding(pad, pad, pad, pad)
         }
 
+        // Red danger accent bar (P5 keeps red for alerts).
+        column.addView(android.view.View(appContext).apply {
+            setBackgroundColor(Color.parseColor("#FF3B30"))
+            layoutParams = LinearLayout.LayoutParams(dp(64), dp(6))
+        })
+
         column.addView(TextView(appContext).apply {
-            text = appContext.getString(R.string.block_title)
-            setTextColor(Color.parseColor("#7CDB84"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            text = appContext.getString(R.string.block_title).uppercase()
+            setTextColor(Color.parseColor("#15E062"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
+            typeface = italicHeavy
             gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, 0)
         })
 
         column.addView(TextView(appContext).apply {
@@ -109,21 +124,22 @@ class BlockController(context: Context) {
 
         column.addView(TextView(appContext).apply {
             text = appContext.getString(R.string.block_until_tomorrow)
-            setTextColor(Color.parseColor("#B3CCB0"))
+            setTextColor(Color.parseColor("#B4FF36"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, 0)
         })
 
         column.addView(Button(appContext).apply {
-            text = appContext.getString(R.string.action_go_home)
-            isAllCaps = false
-            setTextColor(Color.parseColor("#00390F"))
-            setBackgroundColor(Color.parseColor("#7CDB84"))
+            text = appContext.getString(R.string.action_go_home).uppercase()
+            isAllCaps = true
+            setTextColor(Color.parseColor("#0A0A0A"))
+            setBackgroundColor(Color.parseColor("#15E062"))
+            typeface = italicHeavy
             setOnClickListener { onGoHome() }
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(52),
+                dp(56),
             ).apply { topMargin = dp(32) }
             layoutParams = lp
         })
