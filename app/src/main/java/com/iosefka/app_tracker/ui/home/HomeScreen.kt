@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -70,6 +71,7 @@ import com.iosefka.app_tracker.util.TimeFormat
 fun HomeScreen(
     vm: HomeViewModel,
     onAddApps: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -86,6 +88,9 @@ fun HomeScreen(
         headerActions = {
             IconButton(onClick = onAddApps) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add_apps))
+            }
+            IconButton(onClick = onOpenHistory) {
+                Icon(Icons.Filled.BarChart, contentDescription = stringResource(R.string.history_title))
             }
             IconButton(onClick = onOpenSettings) {
                 Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.action_settings))
@@ -142,8 +147,8 @@ fun HomeScreen(
     editing?.let { app ->
         EditLimitDialog(
             app = app,
-            onSave = { minutes ->
-                vm.setLimit(context, app.packageName, minutes)
+            onSave = { weekday, weekend ->
+                vm.setLimits(context, app.packageName, weekday, weekend)
                 editing = null
             },
             onDismiss = { editing = null },
@@ -255,11 +260,27 @@ private fun AppRow(app: TrackedAppState, vm: HomeViewModel, onEdit: () -> Unit) 
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
-                Text(
-                    stringResource(R.string.configure_per_day, TimeFormat.formatDuration(context, app.limitMillis)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (app.isAlwaysBlocked) {
+                    Text(
+                        stringResource(R.string.always_blocked).uppercase(),
+                        style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic),
+                        color = AccentDanger,
+                    )
+                } else {
+                    Text(
+                        stringResource(R.string.configure_per_day, TimeFormat.formatDuration(context, app.limitMillis)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (app.weekendDiffers) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.weekend_differs),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(Modifier.height(16.dp))
                 P5PrimaryButton(
                     text = stringResource(R.string.action_activate),

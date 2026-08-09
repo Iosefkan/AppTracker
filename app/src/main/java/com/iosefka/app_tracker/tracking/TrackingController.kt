@@ -18,8 +18,8 @@ object TrackingController {
         stopServiceIfIdle(context, container)
     }
 
-    suspend fun setLimit(context: Context, pkg: String, minutes: Int) {
-        context.appContainer.trackingEngine.setLimit(pkg, minutes)
+    suspend fun setLimits(context: Context, pkg: String, weekdayMinutes: Int, weekendMinutes: Int) {
+        context.appContainer.trackingEngine.setLimits(pkg, weekdayMinutes, weekendMinutes)
     }
 
     suspend fun activate(context: Context, pkg: String) {

@@ -23,6 +23,25 @@
     <string name="status_active">Активно</string>
     <string name="status_off">Выкл</string>
     <string name="disable_title_app">Отключить %1$s?</string>
+    <string name="always_blocked">Всегда заблокировано</string>
+    <string name="weekend_differs">Лимит на выходные отличается</string>
+    <string name="limit_weekday">Будни</string>
+    <string name="limit_weekend">Выходные</string>
+
+    <!-- History -->
+    <string name="history_title">История</string>
+    <string name="history_total_usage">Всего использовано</string>
+    <string name="history_empty">Истории пока нет. Вернитесь через день отслеживания.</string>
+    <string name="range_7d">7 дней</string>
+    <string name="range_30d">30 дней</string>
+    <string name="streak_format">%1$d дн. подряд</string>
+    <string name="under_limit_format">%1$d/%2$d в пределах</string>
+
+    <!-- Reliability -->
+    <string name="settings_reliability">Надёжность</string>
+    <string name="reliability_desc">Некоторые телефоны агрессивно останавливают фоновые приложения. Разрешите автозапуск и отключите оптимизацию батареи для надёжного отслеживания. Поведение зависит от устройства.</string>
+    <string name="reliability_autostart">Разрешить автозапуск</string>
+    <string name="reliability_battery">Игнорировать оптимизацию батареи</string>
 
     <!-- Time formatting -->
     <string name="time_h_m">%1$d ч %2$d мин</string>

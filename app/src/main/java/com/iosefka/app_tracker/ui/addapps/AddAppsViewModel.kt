@@ -60,6 +60,8 @@ class AddAppsViewModel(private val container: AppContainer) : ViewModel() {
                     packageName = it.packageName,
                     label = it.label,
                     limitMinutes = DEFAULT_LIMIT_MINUTES,
+                    weekdayLimitMinutes = DEFAULT_LIMIT_MINUTES,
+                    weekendLimitMinutes = DEFAULT_LIMIT_MINUTES,
                 )
             }
         viewModelScope.launch {

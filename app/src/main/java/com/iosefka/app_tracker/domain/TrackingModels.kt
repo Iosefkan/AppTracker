@@ -10,7 +10,12 @@ import kotlinx.serialization.Serializable
 data class TrackedAppState(
     val packageName: String,
     val label: String,
+    /** The limit resolved for the current tracking day (weekday vs weekend). Enforcement/UI read this. */
     val limitMinutes: Int,
+    /** Configured limit for Mon–Fri (0 = always blocked). */
+    val weekdayLimitMinutes: Int = 0,
+    /** Configured limit for Sat/Sun (0 = always blocked). */
+    val weekendLimitMinutes: Int = 0,
     /** Whether this app is currently being tracked/enforced. Toggled per app. */
     val active: Boolean = false,
     val usedMillis: Long = 0L,
@@ -22,6 +27,10 @@ data class TrackedAppState(
     val remainingMillis: Long get() = (limitMillis - usedMillis).coerceAtLeast(0L)
     val progress: Float
         get() = if (limitMillis <= 0L) 1f else (usedMillis.toFloat() / limitMillis).coerceIn(0f, 1f)
+
+    /** A 0-minute limit means the app is blocked whenever it's opened. */
+    val isAlwaysBlocked: Boolean get() = limitMinutes <= 0
+    val weekendDiffers: Boolean get() = weekdayLimitMinutes != weekendLimitMinutes
 }
 
 /**

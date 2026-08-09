@@ -43,6 +43,10 @@ class TrackingEngine(
     private val usageSeeder: ((Set<String>, Long, Long) -> Map<String, Long>)? = null,
     /** Optional: authoritative current foreground package (from usage stats). Preferred over accessibility. */
     private val foregroundProvider: (() -> String?)? = null,
+    /** Optional: records a closing day's usage into history at rollover. */
+    private val historyRecorder: (suspend (String, List<TrackedAppState>) -> Unit)? = null,
+    /** Optional: whether a package is still installed (to prune uninstalled apps on load). */
+    private val installedChecker: ((String) -> Boolean)? = null,
 ) {
     private val appContext = context.applicationContext
     private val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -68,7 +72,10 @@ class TrackingEngine(
     init {
         scope.launch {
             _state.value = trackingStore.get()
+            migrateLegacyConfigs()
+            pruneUninstalled()
             rolloverIfNeeded()
+            resolveAllForToday()
             seedFromUsageStats()
             _loaded.value = true
             startTicker()
@@ -97,11 +104,19 @@ class TrackingEngine(
         if (newApps.isEmpty()) return@withLock
         val existing = _state.value.apps
         val existingPkgs = existing.mapTo(HashSet()) { it.packageName }
+        val date = _state.value.date.ifEmpty { DayKey.current(resetHour, resetMinute) }
         val toAdd = newApps
             .filter { it.packageName !in existingPkgs }
-            .map { it.copy(active = false, usedMillis = 0L, blocked = false, thresholdsFired = 0) }
+            .map {
+                it.copy(
+                    active = false,
+                    usedMillis = 0L,
+                    blocked = false,
+                    thresholdsFired = 0,
+                    limitMinutes = resolvedFor(it, date),
+                )
+            }
         if (toAdd.isEmpty()) return@withLock
-        val date = _state.value.date.ifEmpty { DayKey.current(resetHour, resetMinute) }
         _state.value = _state.value.copy(date = date, apps = existing + toAdd)
         persist(force = true)
     }
@@ -111,20 +126,37 @@ class TrackingEngine(
         persist(force = true)
     }
 
-    /** Changes an app's daily limit — only allowed while the app is inactive. */
-    suspend fun setLimit(pkg: String, minutes: Int) = mutex.withLock {
+    /** Changes an app's weekday/weekend limits — only allowed while the app is inactive. 0 = always blocked. */
+    suspend fun setLimits(pkg: String, weekdayMinutes: Int, weekendMinutes: Int) = mutex.withLock {
+        val date = _state.value.date
         _state.value = _state.value.copy(
             apps = _state.value.apps.map {
-                if (it.packageName == pkg && !it.active) it.copy(limitMinutes = minutes.coerceAtLeast(1)) else it
+                if (it.packageName == pkg && !it.active) {
+                    val wd = weekdayMinutes.coerceIn(0, MAX_LIMIT_MINUTES)
+                    val we = weekendMinutes.coerceIn(0, MAX_LIMIT_MINUTES)
+                    it.copy(
+                        weekdayLimitMinutes = wd,
+                        weekendLimitMinutes = we,
+                        limitMinutes = DayKey.resolveLimit(wd, we, date),
+                    )
+                } else {
+                    it
+                }
             },
         )
         persist(force = true)
     }
 
     suspend fun activateApp(pkg: String) = mutex.withLock {
+        val date = _state.value.date
         _state.value = _state.value.copy(
             apps = _state.value.apps.map {
-                if (it.packageName == pkg) it.copy(active = true, blocked = it.usedMillis >= it.limitMillis) else it
+                if (it.packageName == pkg) {
+                    val lim = resolvedFor(it, date)
+                    it.copy(active = true, limitMinutes = lim, blocked = it.usedMillis >= lim * 60_000L)
+                } else {
+                    it
+                }
             },
         )
         lastTickMark = SystemClock.elapsedRealtime()
@@ -217,8 +249,53 @@ class TrackingEngine(
         val key = DayKey.current(resetHour, resetMinute)
         val current = _state.value
         if (current.date == key) return
-        _state.value = current.copy(date = key, apps = UsageLogic.rollOver(current.apps))
+        if (current.date.isNotEmpty()) historyRecorder?.invoke(current.date, current.apps)
+        val rolled = UsageLogic.rollOver(current.apps).map { it.copy(limitMinutes = resolvedFor(it, key)) }
+        _state.value = current.copy(date = key, apps = rolled)
         persist(force = true)
+    }
+
+    private fun resolvedFor(app: TrackedAppState, date: String): Int =
+        DayKey.resolveLimit(app.weekdayLimitMinutes, app.weekendLimitMinutes, date)
+
+    /** Ensures each app's live [TrackedAppState.limitMinutes] matches its config for the current day. */
+    private suspend fun resolveAllForToday() {
+        val date = _state.value.date
+        val updated = _state.value.apps.map { app ->
+            val lim = resolvedFor(app, date)
+            app.copy(
+                limitMinutes = lim,
+                blocked = if (app.active) app.usedMillis >= lim * 60_000L else app.blocked,
+            )
+        }
+        if (updated != _state.value.apps) {
+            _state.value = _state.value.copy(apps = updated)
+            persist(force = true)
+        }
+    }
+
+    /** One-time upgrade: seed weekday/weekend configs from a pre-upgrade single limit. */
+    private suspend fun migrateLegacyConfigs() {
+        val updated = _state.value.apps.map { app ->
+            if (app.weekdayLimitMinutes == 0 && app.weekendLimitMinutes == 0 && app.limitMinutes > 0) {
+                app.copy(weekdayLimitMinutes = app.limitMinutes, weekendLimitMinutes = app.limitMinutes)
+            } else {
+                app
+            }
+        }
+        if (updated != _state.value.apps) {
+            _state.value = _state.value.copy(apps = updated)
+            persist(force = true)
+        }
+    }
+
+    private suspend fun pruneUninstalled() {
+        val checker = installedChecker ?: return
+        val kept = _state.value.apps.filter { checker(it.packageName) }
+        if (kept.size != _state.value.apps.size) {
+            _state.value = _state.value.copy(apps = kept)
+            persist(force = true)
+        }
     }
 
     private suspend fun maybePersist(now: Long) {
@@ -238,5 +315,6 @@ class TrackingEngine(
     private companion object {
         const val TICK_MS = 1_000L
         const val PERSIST_INTERVAL_MS = 10_000L
+        const val MAX_LIMIT_MINUTES = 24 * 60
     }
 }

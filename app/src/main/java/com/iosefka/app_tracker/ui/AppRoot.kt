@@ -19,6 +19,8 @@ import androidx.navigation.compose.rememberNavController
 import com.iosefka.app_tracker.appContainer
 import com.iosefka.app_tracker.ui.addapps.AddAppsScreen
 import com.iosefka.app_tracker.ui.addapps.AddAppsViewModel
+import com.iosefka.app_tracker.ui.history.HistoryScreen
+import com.iosefka.app_tracker.ui.history.HistoryViewModel
 import com.iosefka.app_tracker.ui.home.HomeScreen
 import com.iosefka.app_tracker.ui.home.HomeViewModel
 import com.iosefka.app_tracker.ui.onboarding.OnboardingScreen
@@ -30,6 +32,7 @@ private object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val ADD = "add"
+    const val HISTORY = "history"
     const val SETTINGS = "settings"
 }
 
@@ -71,8 +74,14 @@ fun AppRoot() {
             HomeScreen(
                 vm = vm,
                 onAddApps = { navController.navigate(Routes.ADD) },
+                onOpenHistory = { navController.navigate(Routes.HISTORY) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
+        }
+
+        composable(Routes.HISTORY) {
+            val vm: HistoryViewModel = viewModel(factory = containerViewModelFactory { HistoryViewModel(it) })
+            HistoryScreen(vm = vm, onBack = { navController.popBackStack() })
         }
 
         composable(Routes.ADD) {

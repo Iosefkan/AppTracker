@@ -44,6 +44,15 @@ class InstalledAppsRepository(private val context: Context) {
         }
     }
 
+    /** Whether a package is currently installed (used to prune uninstalled tracked apps). */
+    fun isInstalled(packageName: String): Boolean =
+        try {
+            context.packageManager.getApplicationInfo(packageName, 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
+
     /** Icon for a specific package (cached), used by the dashboard and block screen. */
     suspend fun iconFor(packageName: String): ImageBitmap? {
         iconCache[packageName]?.let { return it }

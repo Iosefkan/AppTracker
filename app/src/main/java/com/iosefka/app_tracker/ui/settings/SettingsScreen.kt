@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -32,11 +33,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iosefka.app_tracker.R
+import com.iosefka.app_tracker.appContainer
 import com.iosefka.app_tracker.ui.components.AngularCard
 import com.iosefka.app_tracker.ui.components.LabeledStepper
 import com.iosefka.app_tracker.ui.components.P5Tag
 import com.iosefka.app_tracker.ui.components.ScreenScaffold
 import com.iosefka.app_tracker.util.LocaleManager
+import com.iosefka.app_tracker.util.OemReliability
 import com.iosefka.app_tracker.util.TimeFormat
 
 @Composable
@@ -95,6 +98,34 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                 ) {
                     Text(stringResource(R.string.action_open_settings))
+                }
+            }
+
+            // Reliability
+            SettingsSection(stringResource(R.string.settings_reliability)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        stringResource(R.string.reliability_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val autostart = remember { OemReliability.autostartIntent(context) }
+                    if (autostart != null) {
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { runCatching { context.startActivity(autostart) } },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.reliability_autostart))
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { runCatching { context.startActivity(context.appContainer.permissions.batteryIntent()) } },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.reliability_battery))
+                    }
                 }
             }
 

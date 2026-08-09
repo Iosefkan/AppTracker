@@ -23,6 +23,25 @@
     <string name="status_active">Active</string>
     <string name="status_off">Off</string>
     <string name="disable_title_app">Deactivate %1$s?</string>
+    <string name="always_blocked">Always blocked</string>
+    <string name="weekend_differs">Weekend limit differs</string>
+    <string name="limit_weekday">Weekday</string>
+    <string name="limit_weekend">Weekend</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_total_usage">Total usage</string>
+    <string name="history_empty">No history yet. Come back after a day of tracking.</string>
+    <string name="range_7d">7 days</string>
+    <string name="range_30d">30 days</string>
+    <string name="streak_format">%1$d-day streak</string>
+    <string name="under_limit_format">%1$d/%2$d under limit</string>
+
+    <!-- Reliability -->
+    <string name="settings_reliability">Reliability</string>
+    <string name="reliability_desc">Some phones aggressively stop background apps. Allow autostart and disable battery optimization to keep tracking reliable. Behaviour varies by device.</string>
+    <string name="reliability_autostart">Allow autostart</string>
+    <string name="reliability_battery">Ignore battery optimization</string>
 
     <!-- Time formatting -->
     <string name="time_h_m">%1$dh %2$dm</string>

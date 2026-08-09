@@ -7,11 +7,12 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.iosefka.app_tracker.appContainer
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
 /**
- * Backstop that clears daily counters after the reset boundary even if the app process was
- * killed (the engine also rolls over lazily on every tick while alive).
+ * Hourly backstop: rolls the day over after the reset boundary even if the process was killed,
+ * and (watchdog) re-starts the foreground service if tracking is active but it was killed.
  */
 class DailyResetWorker(
     context: Context,
@@ -19,7 +20,17 @@ class DailyResetWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        applicationContext.appContainer.trackingEngine.forceRolloverCheck()
+        val engine = applicationContext.appContainer.trackingEngine
+        engine.loaded.first { it } // ensure state is loaded before acting
+        engine.forceRolloverCheck()
+        if (engine.state.value.anyActive) {
+            try {
+                TrackingForegroundService.start(applicationContext)
+            } catch (_: Exception) {
+                // Background FGS starts are OS/vendor-gated; enforcement still runs via accessibility.
+            }
+            engine.ensureStarted()
+        }
         return Result.success()
     }
 

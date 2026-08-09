@@ -56,8 +56,10 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { TrackingController.removeApp(context.applicationContext, pkg) }
     }
 
-    fun setLimit(context: Context, pkg: String, minutes: Int) {
-        viewModelScope.launch { TrackingController.setLimit(context.applicationContext, pkg, minutes) }
+    fun setLimits(context: Context, pkg: String, weekdayMinutes: Int, weekendMinutes: Int) {
+        viewModelScope.launch {
+            TrackingController.setLimits(context.applicationContext, pkg, weekdayMinutes, weekendMinutes)
+        }
     }
 
     // --- Deactivation challenge ---

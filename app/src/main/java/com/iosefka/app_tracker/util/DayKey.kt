@@ -1,5 +1,6 @@
 package com.iosefka.app_tracker.util
 
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -18,6 +19,18 @@ object DayKey {
         val shifted = now.minusHours(resetHour.toLong()).minusMinutes(resetMinute.toLong())
         return shifted.toLocalDate().toString()
     }
+
+    fun isWeekend(dateKey: String): Boolean =
+        try {
+            val day = LocalDate.parse(dateKey).dayOfWeek
+            day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY
+        } catch (_: Exception) {
+            false
+        }
+
+    /** The limit that applies on [dateKey] given separate weekday/weekend configs. */
+    fun resolveLimit(weekdayMinutes: Int, weekendMinutes: Int, dateKey: String): Int =
+        if (isWeekend(dateKey)) weekendMinutes else weekdayMinutes
 
     /** Epoch millis of the moment the given tracking day began (its reset boundary). */
     fun dayStartEpochMillis(dateKey: String, resetHour: Int, resetMinute: Int): Long =
