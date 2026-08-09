@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
@@ -365,16 +364,15 @@ private fun DeactivateDialog(
             Column {
                 Text(stringResource(R.string.disable_explain), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(16.dp))
+                // Not wrapped in a SelectionContainer on purpose: the phrase must be re-typed, not copied.
                 Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
-                    SelectionContainer {
-                        Text(
-                            state.phrase,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                            modifier = Modifier.padding(12.dp),
-                        )
-                    }
+                    Text(
+                        state.phrase,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
+                        modifier = Modifier.padding(12.dp),
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = onRegenerate) { Text(stringResource(R.string.disable_regenerate)) }

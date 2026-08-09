@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -34,6 +35,15 @@ private object Routes {
     const val ADD = "add"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
+}
+
+/**
+ * Pops only when there's somewhere to go back to. Without this guard, two quick taps on a
+ * screen's back button pop twice — the second popping the start destination and leaving the
+ * NavHost with an empty back stack (a black screen until restart).
+ */
+private fun NavController.popBackStackSafely() {
+    if (previousBackStackEntry != null) popBackStack()
 }
 
 @Composable
@@ -81,15 +91,15 @@ fun AppRoot() {
 
         composable(Routes.HISTORY) {
             val vm: HistoryViewModel = viewModel(factory = containerViewModelFactory { HistoryViewModel(it) })
-            HistoryScreen(vm = vm, onBack = { navController.popBackStack() })
+            HistoryScreen(vm = vm, onBack = { navController.popBackStackSafely() })
         }
 
         composable(Routes.ADD) {
             val vm: AddAppsViewModel = viewModel(factory = containerViewModelFactory { AddAppsViewModel(it) })
             AddAppsScreen(
                 vm = vm,
-                onBack = { navController.popBackStack() },
-                onAdded = { navController.popBackStack() },
+                onBack = { navController.popBackStackSafely() },
+                onAdded = { navController.popBackStackSafely() },
             )
         }
 
@@ -97,7 +107,7 @@ fun AppRoot() {
             val vm: SettingsViewModel = viewModel(factory = containerViewModelFactory { SettingsViewModel(it) })
             SettingsScreen(
                 vm = vm,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.popBackStackSafely() },
                 onOpenPermissions = { navController.navigate(Routes.ONBOARDING) },
             )
         }
