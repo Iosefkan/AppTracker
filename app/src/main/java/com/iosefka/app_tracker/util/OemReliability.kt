@@ -38,8 +38,6 @@ object OemReliability {
         return candidates.firstOrNull { it.resolveActivity(pm) != null }
     }
 
-    fun hasAutostartScreen(context: Context): Boolean = autostartIntent(context) != null
-
     private fun component(pkg: String, cls: String): Intent =
         Intent().setComponent(ComponentName(pkg, cls)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }

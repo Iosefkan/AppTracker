@@ -2,5 +2,4 @@
 <resources>
     <!-- Used only by the XML launch theme; Compose colors live in ui/theme/Color.kt -->
     <color name="window_background">#0A0A0A</color>
-    <color name="block_background">#0A0A0A</color>
 </resources>

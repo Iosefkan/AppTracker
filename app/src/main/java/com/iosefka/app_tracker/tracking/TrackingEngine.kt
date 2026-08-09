@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -71,6 +72,10 @@ class TrackingEngine(
 
     init {
         scope.launch {
+            // Read the reset time up front so the first rollover uses the configured boundary,
+            // not the default midnight (the collectors below keep it current afterwards).
+            resetHour = settingsStore.resetHour.first()
+            resetMinute = settingsStore.resetMinute.first()
             _state.value = trackingStore.get()
             migrateLegacyConfigs()
             pruneUninstalled()

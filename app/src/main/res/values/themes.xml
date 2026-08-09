@@ -7,11 +7,4 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
-
-    <!-- Transparent theme for the full-screen block overlay activity, if used. -->
-    <style name="Theme.AppTracker.Block" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/block_background</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-    </style>
 </resources>
